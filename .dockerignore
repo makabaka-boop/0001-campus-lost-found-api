@@ -6,7 +6,7 @@ data
 *.db-wal
 *.db-shm
 *.out
-server
+/server
 vendor
 node_modules
 dist
