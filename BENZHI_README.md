@@ -40,8 +40,9 @@ bash scripts/smoke_test.sh   # 冒烟测试（构建并拉起服务，轮询 /he
 
 ```bash
 chmod +x build_benzhi_docker.sh          # 仅第一次需要
-./build_benzhi_docker.sh campus-lost-found            # 默认 linux/amd64
-./build_benzhi_docker.sh campus-lost-found linux/arm64  # 另一架构
+./build_benzhi_docker.sh campus-lost-found            # 默认同时构建 linux/arm64 与 linux/amd64
+./build_benzhi_docker.sh campus-lost-found linux/arm64  # 仅构建 linux/arm64（覆盖 DOCKER_PLATFORM）
+./build_benzhi_docker.sh campus-lost-found linux/amd64  # 仅构建 linux/amd64
 ```
 
 进入容器验证：
