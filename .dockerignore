@@ -13,6 +13,10 @@ dist
 
 # 交付说明与本项目自带的 Dockerfile（不影响容器内构建）
 BENZHI_README.md
+Dockerfile
+build_benzhi_docker.sh
+benzhi.Dockerfile
+PROJECT_SPEC.md
 
 # 编译产物与临时文件
 *.exe
