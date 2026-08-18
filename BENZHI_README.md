@@ -18,12 +18,14 @@
 ## 标准命令
 
 ```bash
-go build ./...          # 编译全部包
-go run ./cmd/server     # 启动服务（默认监听 :8080）
-go test -count=1 ./...  # 运行测试
-go vet ./...            # 静态检查
-bash scripts/smoke_test.sh   # 冒烟测试（构建并拉起服务，轮询 /healthz 并发布一条 FOUND 记录）
+go build ./...              # 编译全部包
+go run ./cmd/server         # 启动服务（默认监听 :8080）
+go test -count=1 ./...      # 运行测试
+go vet ./...                # 静态检查
+bash scripts/smoke_test.sh  # 冒烟测试（构建并拉起服务，轮询 /healthz 并发布一条 FOUND 记录）
 ```
+
+> 说明：容器内已完成依赖预下载（`go mod download`），离线环境运行上述命令不应出现 `downloading ...` 字样。镜像基于官方 `golang:1.22` 单阶段构建，保留完整 Go 工具链，评测时可直接在容器内改代码、编译、跑测试。
 
 ### 启动配置（环境变量）
 

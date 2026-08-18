@@ -1,9 +1,21 @@
+# 运行时数据与构建产物（构建/运行时重新生成）
 .git
+.gitignore
 data
 *.db
 *.db-wal
 *.db-shm
-scripts
-*_test.go
-README.md
-PROJECT_SPEC.md
+*.out
+server
+vendor
+node_modules
+dist
+
+# 交付说明与本项目自带的 Dockerfile（不影响容器内构建）
+BENZHI_README.md
+
+# 编译产物与临时文件
+*.exe
+*.test
+coverage.out
+.DS_Store
