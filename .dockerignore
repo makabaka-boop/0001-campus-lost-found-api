@@ -1,0 +1,9 @@
+.git
+data
+*.db
+*.db-wal
+*.db-shm
+scripts
+*_test.go
+README.md
+PROJECT_SPEC.md

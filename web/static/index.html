@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园失物招领</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <h1>校园失物招领</h1>
+    <nav>
+      <button data-view="search" class="active">检索</button>
+      <button data-view="publish">发布</button>
+      <button data-view="admin">管理</button>
+    </nav>
+  </header>
+  <main>
+    <section id="view-search" class="view">
+      <form id="search-form" class="filters">
+        <select id="f-type">
+          <option value="">全部类型</option>
+          <option value="LOST">遗失</option>
+          <option value="FOUND">拾取</option>
+        </select>
+        <select id="f-category">
+          <option value="">全部类别</option>
+        </select>
+        <input id="f-keyword" placeholder="关键词" />
+        <select id="f-status">
+          <option value="">全部状态</option>
+          <option value="OPEN">进行中</option>
+          <option value="CLAIMED">已认领</option>
+          <option value="RETURNED">已归还</option>
+          <option value="CLOSED">已关闭</option>
+        </select>
+        <button type="submit">查询</button>
+      </form>
+      <ul id="item-list"></ul>
+      <div id="pager"></div>
+    </section>
+
+    <section id="view-publish" class="view hidden">
+      <form id="publish-form">
+        <label>类型
+          <select id="p-type"><option value="LOST">遗失</option><option value="FOUND">拾取</option></select>
+        </label>
+        <label>标题 <input id="p-title" required maxlength="100" /></label>
+        <label>类别 <select id="p-category"></select></label>
+        <label>地点 <input id="p-location" required maxlength="100" /></label>
+        <label>发生时间 <input id="p-occurred" type="datetime-local" /></label>
+        <label>联系人 <input id="p-name" required /></label>
+        <label>联系方式类型
+          <select id="p-contact-type">
+            <option value="PHONE">手机</option>
+            <option value="WECHAT">微信</option>
+            <option value="EMAIL">邮箱</option>
+            <option value="QQ">QQ</option>
+          </select>
+        </label>
+        <label>联系方式 <input id="p-contact" required /></label>
+        <label>描述 <textarea id="p-desc" maxlength="1000"></textarea></label>
+        <button type="submit">发布</button>
+      </form>
+      <pre id="publish-result"></pre>
+    </section>
+
+    <section id="view-admin" class="view hidden">
+      <h2>管理员操作</h2>
+      <div id="admin-panel"></div>
+    </section>
+
+    <section id="view-detail" class="view hidden">
+      <div id="detail-panel"></div>
+      <h3>提交认领</h3>
+      <form id="claim-form">
+        <input id="c-name" placeholder="姓名" required />
+        <select id="c-contact-type">
+          <option value="PHONE">手机</option>
+          <option value="WECHAT">微信</option>
+          <option value="EMAIL">邮箱</option>
+          <option value="QQ">QQ</option>
+        </select>
+        <input id="c-contact" placeholder="联系方式" required />
+        <input id="c-feature" placeholder="佐证特征" required />
+        <input type="hidden" id="c-item-id" />
+        <button type="submit">提交认领申请</button>
+      </form>
+      <h3>变更流水</h3>
+      <ul id="changelog-list"></ul>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
