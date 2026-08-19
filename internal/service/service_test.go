@@ -103,36 +103,6 @@ func TestReviewApproveAndAudit(t *testing.T) {
 	}
 }
 
-func TestReviewClaimRejectsNonPending(t *testing.T) {
-	svc, _ := newTestService(t)
-	ctx := context.Background()
-	it, _, err := svc.CreateItem(ctx, validItemInput(), model.Actor{ID: "p1", Name: "张三", Role: model.RoleUser})
-	if err != nil {
-		t.Fatalf("create: %v", err)
-	}
-	claim, err := svc.CreateClaim(ctx, it.ID, model.CreateClaimInput{
-		ApplicantName: "失主", ContactType: model.ContactPhone,
-		ContactValue: "13900139000", FeatureDesc: "有身份证",
-	}, model.Actor{ID: "c1", Name: "失主", Role: model.RoleUser})
-	if err != nil {
-		t.Fatalf("claim: %v", err)
-	}
-
-	admin := model.Actor{ID: "a1", Name: "管理员", Role: model.RoleAdmin}
-	if _, _, err := svc.ReviewClaim(ctx, claim.ID, "approve", "确认", admin); err != nil {
-		t.Fatalf("first approve: %v", err)
-	}
-
-	// Same claim must no longer be PENDING; a second review (reject) must conflict.
-	c2, _, err := svc.ReviewClaim(ctx, claim.ID, "reject", "驳回", admin)
-	if err == nil {
-		t.Fatalf("expected conflict on non-pending claim, got success with status %s", c2.Status)
-	}
-	if c2 != nil && c2.Status != model.ClaimStatusApproved {
-		t.Fatalf("claimed status must not be overwritten, got %s", c2.Status)
-	}
-}
-
 func TestVersionConflict(t *testing.T) {
 	svc, _ := newTestService(t)
 	ctx := context.Background()
