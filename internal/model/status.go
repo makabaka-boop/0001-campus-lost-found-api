@@ -3,7 +3,8 @@ package model
 import "fmt"
 
 // CanTransitItemStatus validates an item status transition. Terminal states
-// cannot move forward again, and FOUND cannot be marked RETURNED.
+// cannot move forward again, FOUND cannot be marked RETURNED, and LOST cannot
+// be marked CLAIMED.
 func CanTransitItemStatus(current, next string, itemType string) error {
 	if current != ItemStatusOpen {
 		return fmt.Errorf("item status %s is terminal and cannot change", current)
@@ -12,6 +13,9 @@ func CanTransitItemStatus(current, next string, itemType string) error {
 	case ItemStatusClosed:
 		return nil
 	case ItemStatusClaimed:
+		if itemType != ItemTypeFound {
+			return fmt.Errorf("LOST item cannot be marked CLAIMED")
+		}
 		return nil
 	case ItemStatusReturned:
 		if itemType != ItemTypeLost {

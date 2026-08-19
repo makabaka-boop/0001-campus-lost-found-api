@@ -175,7 +175,13 @@ func (s *Service) ReviewClaim(ctx context.Context, claimID int64, action, note s
 
 	itemTarget := ""
 	if newStatus == model.ClaimStatusApproved {
-		itemTarget = model.ItemStatusClaimed
+		// FOUND items are claimed by the applicant; LOST items are returned
+		// to the applicant on approval.
+		if it.ItemType == model.ItemTypeLost {
+			itemTarget = model.ItemStatusReturned
+		} else {
+			itemTarget = model.ItemStatusClaimed
+		}
 		if err := model.CanTransitItemStatus(it.Status, itemTarget, it.ItemType); err != nil {
 			return nil, nil, errs.Conflict(err.Error())
 		}
