@@ -55,4 +55,7 @@ func TestCanTransitItemStatus(t *testing.T) {
 	if err := CanTransitItemStatus(ItemStatusOpen, ItemStatusReturned, ItemTypeLost); err != nil {
 		t.Fatalf("LOST->RETURNED should be legal: %v", err)
 	}
+	if err := CanTransitItemStatus(ItemStatusOpen, ItemStatusClaimed, ItemTypeLost); err == nil {
+		t.Fatal("LOST->CLAIMED should be rejected")
+	}
 }

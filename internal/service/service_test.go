@@ -120,6 +120,54 @@ func TestVersionConflict(t *testing.T) {
 	}
 }
 
+func TestReviewApproveLostItemReturnsReturned(t *testing.T) {
+	svc, _ := newTestService(t)
+	ctx := context.Background()
+
+	in := validItemInput()
+	in.ItemType = model.ItemTypeLost
+	in.Title = "丢失的校园卡"
+	it, _, err := svc.CreateItem(ctx, in, model.Actor{ID: "p1", Name: "张三", Role: model.RoleUser})
+	if err != nil {
+		t.Fatalf("create lost item: %v", err)
+	}
+
+	claim, err := svc.CreateClaim(ctx, it.ID, model.CreateClaimInput{
+		ApplicantName: "失主", ContactType: model.ContactPhone,
+		ContactValue: "13900139000", FeatureDesc: "有姓名和学号",
+	}, model.Actor{ID: "c1", Name: "失主", Role: model.RoleUser})
+	if err != nil {
+		t.Fatalf("claim: %v", err)
+	}
+
+	admin := model.Actor{ID: "a1", Name: "管理员", Role: model.RoleAdmin}
+	_, updatedItem, err := svc.ReviewClaim(ctx, claim.ID, "approve", "确认归还", admin)
+	if err != nil {
+		t.Fatalf("review approve: %v", err)
+	}
+	if updatedItem.Status != model.ItemStatusReturned {
+		t.Fatalf("LOST approved item should be RETURNED, got %s", updatedItem.Status)
+	}
+}
+
+func TestUpdateLostItemStatusToClaimedRejected(t *testing.T) {
+	svc, _ := newTestService(t)
+	ctx := context.Background()
+
+	in := validItemInput()
+	in.ItemType = model.ItemTypeLost
+	in.Title = "丢失的钥匙"
+	it, _, err := svc.CreateItem(ctx, in, model.Actor{ID: "p1", Name: "张三", Role: model.RoleUser})
+	if err != nil {
+		t.Fatalf("create lost item: %v", err)
+	}
+
+	admin := model.Actor{ID: "a1", Name: "管理员", Role: model.RoleAdmin}
+	if _, err := svc.UpdateItemStatus(ctx, it.ID, model.ItemStatusClaimed, "误标记", admin); err == nil {
+		t.Fatal("LOST item must not be directly marked CLAIMED")
+	}
+}
+
 func TestPagination(t *testing.T) {
 	svc, _ := newTestService(t)
 	ctx := context.Background()
