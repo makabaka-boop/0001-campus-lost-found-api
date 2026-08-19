@@ -29,7 +29,8 @@ func (s *Service) CreateItem(ctx context.Context, in model.CreateItemInput, acto
 	if d := in.Validate(); len(d) > 0 {
 		return nil, nil, errs.Validation(d)
 	}
-	dup, err := s.store.FindDuplicateItem(ctx, "", in.ItemType, in.Title)
+	publisherID := actor.ID
+	dup, err := s.store.FindDuplicateItem(ctx, publisherID, in.ItemType, in.Title)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -49,7 +50,7 @@ func (s *Service) CreateItem(ctx context.Context, in model.CreateItemInput, acto
 		ContactValue:  in.ContactValue,
 		Description:   in.Description,
 		Status:        model.ItemStatusOpen,
-		PublisherID:   actor.ID,
+		PublisherID:   publisherID,
 		PublisherName: actor.Name,
 		Version:       1,
 		CreatedAt:     now,
