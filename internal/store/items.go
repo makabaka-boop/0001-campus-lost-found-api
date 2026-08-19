@@ -127,11 +127,10 @@ func (r *repo) UpdateItemStatus(ctx context.Context, id, version int64, status s
 }
 
 func (r *repo) FindDuplicateItem(ctx context.Context, publisherID, itemType, title string) (int64, error) {
-	_ = publisherID
 	var id int64
 	err := r.ex.QueryRowContext(ctx,
-		`SELECT id FROM items WHERE item_type=? AND title=? AND status='OPEN' ORDER BY id DESC LIMIT 1`,
-		itemType, title).Scan(&id)
+		`SELECT id FROM items WHERE item_type=? AND title=? AND status='OPEN' AND publisher_id=? ORDER BY id DESC LIMIT 1`,
+		itemType, title, publisherID).Scan(&id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, nil
