@@ -12,9 +12,6 @@ func CanTransitItemStatus(current, next string, itemType string) error {
 	case ItemStatusClosed:
 		return nil
 	case ItemStatusClaimed:
-		if itemType != ItemTypeFound {
-			return fmt.Errorf("LOST item cannot be marked CLAIMED")
-		}
 		return nil
 	case ItemStatusReturned:
 		if itemType != ItemTypeLost {
