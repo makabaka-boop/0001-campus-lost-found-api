@@ -40,6 +40,40 @@ func TestDuplicateItem(t *testing.T) {
 	}
 }
 
+func TestDuplicateItemScopedToPublisher(t *testing.T) {
+	svc, _ := newTestService(t)
+	ctx := context.Background()
+	in := validItemInput()
+
+	first := model.Actor{ID: "u1", Name: "张三", Role: model.RoleUser}
+	if _, _, err := svc.CreateItem(ctx, in, first); err != nil {
+		t.Fatalf("first create: %v", err)
+	}
+
+	// A different publisher creating the same item_type + title must be allowed.
+	second := model.Actor{ID: "u2", Name: "李四", Role: model.RoleUser}
+	if _, _, err := svc.CreateItem(ctx, in, second); err != nil {
+		t.Fatalf("different publisher should not be rejected as duplicate: %v", err)
+	}
+}
+
+func TestDuplicateItemSamePublisherDifferentTypeAllowed(t *testing.T) {
+	svc, _ := newTestService(t)
+	ctx := context.Background()
+	actor := model.Actor{ID: "u1", Name: "张三", Role: model.RoleUser}
+
+	in := validItemInput() // FOUND
+	if _, _, err := svc.CreateItem(ctx, in, actor); err != nil {
+		t.Fatalf("first create: %v", err)
+	}
+
+	// Same publisher, same title but different item_type must be allowed.
+	in.ItemType = model.ItemTypeLost
+	if _, _, err := svc.CreateItem(ctx, in, actor); err != nil {
+		t.Fatalf("different item_type should not collide: %v", err)
+	}
+}
+
 func TestDuplicatePendingClaim(t *testing.T) {
 	svc, _ := newTestService(t)
 	ctx := context.Background()
