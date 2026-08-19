@@ -29,7 +29,7 @@ func (s *Service) CreateItem(ctx context.Context, in model.CreateItemInput, acto
 	if d := in.Validate(); len(d) > 0 {
 		return nil, nil, errs.Validation(d)
 	}
-	dup, err := s.store.FindDuplicateItem(ctx, actor.ID, in.ItemType, in.Title)
+	dup, err := s.store.FindDuplicateItem(ctx, "", in.ItemType, in.Title)
 	if err != nil {
 		return nil, nil, err
 	}
