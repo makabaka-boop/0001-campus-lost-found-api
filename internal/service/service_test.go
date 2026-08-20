@@ -120,6 +120,34 @@ func TestVersionConflict(t *testing.T) {
 	}
 }
 
+func TestUploadThenListImageURL(t *testing.T) {
+	svc, _ := newTestService(t)
+	ctx := context.Background()
+	it, _, err := svc.CreateItem(ctx, validItemInput(), model.Actor{ID: "p1", Name: "张三", Role: model.RoleUser})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+
+	img, err := svc.SaveImage(ctx, it.ID, "photo.jpg", []byte("fake-image-bytes"))
+	if err != nil {
+		t.Fatalf("upload: %v", err)
+	}
+	if img.URL == "" {
+		t.Fatal("upload response url is empty")
+	}
+
+	images, err := svc.ListImages(ctx, it.ID)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(images) != 1 {
+		t.Fatalf("expected 1 image, got %d", len(images))
+	}
+	if images[0].URL == "" {
+		t.Fatalf("list image url is empty (upload returned %q)", img.URL)
+	}
+}
+
 func TestPagination(t *testing.T) {
 	svc, _ := newTestService(t)
 	ctx := context.Background()

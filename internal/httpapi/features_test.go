@@ -3,9 +3,63 @@ package httpapi
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
+
+// TestUploadThenListImages verifies the image URL survives a subsequent list.
+func TestUploadThenListImages(t *testing.T) {
+	api, _ := newTestAPI(t)
+	h := api.Router()
+
+	createBody := `{"item_type":"FOUND","title":"雨伞","category":"雨伞","location":"食堂","contact_name":"张三","contact_type":"PHONE","contact_value":"13800138000"}`
+	rr := doReq(t, h, http.MethodPost, "/api/v1/items", createBody, map[string]string{"X-User-Id": "u-mine"})
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("create = %d", rr.Code)
+	}
+	var created struct {
+		Item struct {
+			ID int64 `json:"id"`
+		} `json:"item"`
+	}
+	_ = json.Unmarshal(rr.Body.Bytes(), &created)
+
+	// multipart upload
+	body := "--boundary\r\nContent-Disposition: form-data; name=\"image\"; filename=\"pic.jpg\"\r\nContent-Type: image/jpeg\r\n\r\nfakebytes\r\n--boundary--\r\n"
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/items/"+itoa(created.Item.ID)+"/images", strings.NewReader(body))
+	req.Header.Set("Content-Type", "multipart/form-data; boundary=boundary")
+	req.Header.Set("X-User-Id", "u-mine")
+	up := httptest.NewRecorder()
+	h.ServeHTTP(up, req)
+	if up.Code != http.StatusCreated {
+		t.Fatalf("upload = %d %s", up.Code, up.Body.String())
+	}
+	var uploaded struct {
+		URL string `json:"url"`
+	}
+	_ = json.Unmarshal(up.Body.Bytes(), &uploaded)
+	if uploaded.URL == "" {
+		t.Fatal("upload response url is empty")
+	}
+
+	rr = doReq(t, h, http.MethodGet, "/api/v1/items/"+itoa(created.Item.ID)+"/images", "", nil)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("list = %d %s", rr.Code, rr.Body.String())
+	}
+	var listing struct {
+		Images []struct {
+			URL string `json:"url"`
+		} `json:"images"`
+	}
+	_ = json.Unmarshal(rr.Body.Bytes(), &listing)
+	if len(listing.Images) != 1 {
+		t.Fatalf("expected 1 image, got %d: %s", len(listing.Images), rr.Body.String())
+	}
+	if listing.Images[0].URL == "" {
+		t.Fatalf("list image url is empty (upload returned %q)", uploaded.URL)
+	}
+}
 
 // TestMyLists verifies a publisher can list their own items and claims.
 func TestMyLists(t *testing.T) {
