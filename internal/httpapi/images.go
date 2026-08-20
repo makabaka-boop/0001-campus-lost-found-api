@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"strconv"
@@ -36,7 +37,7 @@ func (a *API) handleUploadImage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	img, err := a.svc.SaveImage(r.Context(), id, header.Filename, data)
+	img, err := a.svc.SaveImage(context.Background(), id, header.Filename, data)
 	if err != nil {
 		writeError(w, err)
 		return

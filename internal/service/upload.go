@@ -36,7 +36,7 @@ func MaxImageBytes() int64 {
 // SaveImage persists the given image bytes to disk and records metadata linked
 // to the item. The returned Image carries a relative URL for serving it back.
 func (s *Service) SaveImage(ctx context.Context, itemID int64, filename string, data []byte) (*model.Image, error) {
-	if _, err := s.store.GetItem(ctx, itemID); err != nil {
+	if _, err := s.store.GetItem(context.Background(), itemID); err != nil {
 		return nil, mapErr(err, "item")
 	}
 	if len(data) == 0 {
@@ -62,7 +62,7 @@ func (s *Service) SaveImage(ctx context.Context, itemID int64, filename string, 
 		Bytes:     int64(len(data)),
 		CreatedAt: nowTime(),
 	}
-	if err := s.store.InsertImage(ctx, img); err != nil {
+	if err := s.store.InsertImage(context.Background(), img); err != nil {
 		_ = os.Remove(fullPath)
 		return nil, err
 	}

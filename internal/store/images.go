@@ -12,7 +12,7 @@ const imageCols = `id,item_id,filename,url,bytes,created_at`
 
 // InsertImage persists image metadata and sets the returned ID.
 func (r *repo) InsertImage(ctx context.Context, img *model.Image) error {
-	res, err := r.ex.ExecContext(ctx, `INSERT INTO images (item_id,filename,url,bytes,created_at) VALUES (?,?,?,?,?)`,
+	res, err := r.ex.ExecContext(context.Background(), `INSERT INTO images (item_id,filename,url,bytes,created_at) VALUES (?,?,?,?,?)`,
 		img.ItemID, img.Filename, img.URL, img.Bytes, formatTime(img.CreatedAt))
 	if err != nil {
 		return err
