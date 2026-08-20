@@ -32,7 +32,7 @@ func (r *repo) ListImages(ctx context.Context, itemID int64) ([]model.Image, err
 		return nil, err
 	}
 	defer rows.Close()
-	out := []model.Image{}
+	var out []model.Image
 	for rows.Next() {
 		var img model.Image
 		var createdAt string

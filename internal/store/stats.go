@@ -44,7 +44,7 @@ func (r *repo) countCategories(ctx context.Context) ([]model.CategoryCount, erro
 		return nil, err
 	}
 	defer rows.Close()
-	out := []model.CategoryCount{}
+	var out []model.CategoryCount
 	for rows.Next() {
 		var c model.CategoryCount
 		if err := rows.Scan(&c.Category, &c.Count); err != nil {

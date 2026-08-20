@@ -59,7 +59,7 @@ func (r *repo) ListClaimsByApplicant(ctx context.Context, applicantID string, of
 		return nil, err
 	}
 	defer rows.Close()
-	out := []model.MyClaimSummary{}
+	var out []model.MyClaimSummary
 	for rows.Next() {
 		var it model.MyClaimSummary
 		var reviewedAt sql.NullString
