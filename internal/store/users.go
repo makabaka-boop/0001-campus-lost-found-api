@@ -2,8 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 
 	"campus-lost-found/internal/model"
 )
@@ -33,10 +31,7 @@ func (r *repo) GetUserByUsername(ctx context.Context, username string) (*model.U
 	err := r.ex.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE username=?`, username).
 		Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &u.Role, &createdAt)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
-		}
-		return nil, err
+		return nil, normalizeLookupError(err, "user", username)
 	}
 	u.CreatedAt = parseTime(createdAt)
 	return &u, nil
@@ -49,10 +44,7 @@ func (r *repo) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
 	err := r.ex.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id=?`, id).
 		Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &u.Role, &createdAt)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
-		}
-		return nil, err
+		return nil, normalizeLookupError(err, "user", id)
 	}
 	u.CreatedAt = parseTime(createdAt)
 	return &u, nil

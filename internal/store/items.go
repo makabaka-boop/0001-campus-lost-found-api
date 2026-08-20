@@ -10,8 +10,6 @@ import (
 	"campus-lost-found/internal/model"
 )
 
-var ErrNotFound = errors.New("not found")
-
 const itemCols = `id,item_type,title,category,location,occurred_at,contact_name,contact_type,contact_value,description,status,publisher_id,publisher_name,version,created_at,updated_at`
 
 type itemScanner interface {
@@ -54,10 +52,7 @@ func (r *repo) CreateItem(ctx context.Context, it *model.Item) error {
 func (r *repo) GetItem(ctx context.Context, id int64) (*model.Item, error) {
 	it, err := scanItem(r.ex.QueryRowContext(ctx, `SELECT `+itemCols+` FROM items WHERE id=?`, id))
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, err
-		}
-		return nil, err
+		return nil, normalizeLookupError(err, "item", id)
 	}
 	return it, nil
 }

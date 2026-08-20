@@ -2,8 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 
 	"campus-lost-found/internal/model"
 )
@@ -52,10 +50,7 @@ func (r *repo) GetImage(ctx context.Context, id int64) (*model.Image, error) {
 	err := r.ex.QueryRowContext(ctx, `SELECT `+imageCols+` FROM images WHERE id=?`, id).
 		Scan(&img.ID, &img.ItemID, &img.Filename, &img.URL, &img.Bytes, &createdAt)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, err
-		}
-		return nil, err
+		return nil, normalizeLookupError(err, "image", id)
 	}
 	img.CreatedAt = parseTime(createdAt)
 	return &img, nil

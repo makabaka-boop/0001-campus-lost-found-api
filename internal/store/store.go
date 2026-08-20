@@ -28,6 +28,7 @@ type ItemFilter struct {
 // Store is the persistence abstraction used by the service layer.
 type Store interface {
 	CreateItem(ctx context.Context, it *model.Item) error
+	// GetItem returns an error matching ErrNotFound when id does not exist.
 	GetItem(ctx context.Context, id int64) (*model.Item, error)
 	ListItems(ctx context.Context, f ItemFilter) ([]model.Item, int64, error)
 	UpdateItemStatus(ctx context.Context, id, version int64, status string) error
@@ -35,6 +36,7 @@ type Store interface {
 
 	CreateClaim(ctx context.Context, c *model.Claim) error
 	ListClaims(ctx context.Context, itemID int64) ([]model.Claim, error)
+	// GetClaim returns an error matching ErrNotFound when id does not exist.
 	GetClaim(ctx context.Context, id int64) (*model.Claim, error)
 	HasPendingClaim(ctx context.Context, itemID int64, applicantID string) (bool, error)
 	ListPendingClaims(ctx context.Context, itemID int64) ([]model.Claim, error)
@@ -52,9 +54,11 @@ type Store interface {
 
 	InsertImage(ctx context.Context, img *model.Image) error
 	ListImages(ctx context.Context, itemID int64) ([]model.Image, error)
+	// GetImage returns an error matching ErrNotFound when id does not exist.
 	GetImage(ctx context.Context, id int64) (*model.Image, error)
 
 	CreateUser(ctx context.Context, u *model.User) error
+	// User lookups return an error matching ErrNotFound when no user matches.
 	GetUserByUsername(ctx context.Context, username string) (*model.User, error)
 	GetUserByID(ctx context.Context, id int64) (*model.User, error)
 	UsernameExists(ctx context.Context, username string) (bool, error)

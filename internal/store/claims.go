@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"database/sql"
-	"errors"
 
 	"campus-lost-found/internal/model"
 )
@@ -47,10 +46,7 @@ func (r *repo) CreateClaim(ctx context.Context, c *model.Claim) error {
 func (r *repo) GetClaim(ctx context.Context, id int64) (*model.Claim, error) {
 	c, err := scanClaim(r.ex.QueryRowContext(ctx, `SELECT `+claimCols+` FROM claims WHERE id=?`, id))
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, err
-		}
-		return nil, err
+		return nil, normalizeLookupError(err, "claim", id)
 	}
 	return c, nil
 }
