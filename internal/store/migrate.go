@@ -1,5 +1,7 @@
 package store
 
+import "campus-lost-found/internal/model"
+
 // migrate applies the versioned schema. Version is tracked in the meta table.
 func (s *DB) migrate() error {
 	stmts := []string{
@@ -79,7 +81,12 @@ func (s *DB) migrate() error {
 			return err
 		}
 	}
-	_, err := s.db.Exec(`INSERT INTO meta(key,value) VALUES('schema_version','1')
+	if _, err := s.db.Exec(`UPDATE images
+		SET url = ? || CAST(id AS TEXT)
+		WHERE url IS NULL OR TRIM(url) = ''`, model.ImageURLPrefix); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`INSERT INTO meta(key,value) VALUES('schema_version','2')
 		ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
 	return err
 }

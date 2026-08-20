@@ -4,11 +4,29 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"campus-lost-found/internal/model"
 )
 
 const imageCols = `id,item_id,filename,url,bytes,created_at`
+
+type imageScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanImage(row imageScanner) (*model.Image, error) {
+	img := &model.Image{}
+	var storedURL sql.NullString
+	var createdAt string
+	if err := row.Scan(&img.ID, &img.ItemID, &img.Filename, &storedURL, &img.Bytes, &createdAt); err != nil {
+		return nil, err
+	}
+	img.URL = storedURL.String
+	img.CreatedAt = parseTime(createdAt)
+	img.NormalizeURL()
+	return img, nil
+}
 
 // InsertImage persists image metadata and sets the returned ID.
 func (r *repo) InsertImage(ctx context.Context, img *model.Image) error {
@@ -21,7 +39,19 @@ func (r *repo) InsertImage(ctx context.Context, img *model.Image) error {
 	if err != nil {
 		return err
 	}
-	img.ID = id
+	img.AssignID(id)
+
+	res, err = r.ex.ExecContext(ctx, `UPDATE images SET url=? WHERE id=?`, img.URL, img.ID)
+	if err != nil {
+		return err
+	}
+	updated, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if updated != 1 {
+		return fmt.Errorf("persist image url: updated %d rows for image %d", updated, img.ID)
+	}
 	return nil
 }
 
@@ -32,31 +62,25 @@ func (r *repo) ListImages(ctx context.Context, itemID int64) ([]model.Image, err
 		return nil, err
 	}
 	defer rows.Close()
-	var out []model.Image
+	out := make([]model.Image, 0)
 	for rows.Next() {
-		var img model.Image
-		var createdAt string
-		if err := rows.Scan(&img.ID, &img.ItemID, &img.Filename, &img.URL, &img.Bytes, &createdAt); err != nil {
+		img, err := scanImage(rows)
+		if err != nil {
 			return nil, err
 		}
-		img.CreatedAt = parseTime(createdAt)
-		out = append(out, img)
+		out = append(out, *img)
 	}
 	return out, rows.Err()
 }
 
 // GetImage returns a single image metadata record.
 func (r *repo) GetImage(ctx context.Context, id int64) (*model.Image, error) {
-	var img model.Image
-	var createdAt string
-	err := r.ex.QueryRowContext(ctx, `SELECT `+imageCols+` FROM images WHERE id=?`, id).
-		Scan(&img.ID, &img.ItemID, &img.Filename, &img.URL, &img.Bytes, &createdAt)
+	img, err := scanImage(r.ex.QueryRowContext(ctx, `SELECT `+imageCols+` FROM images WHERE id=?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
-	img.CreatedAt = parseTime(createdAt)
-	return &img, nil
+	return img, nil
 }

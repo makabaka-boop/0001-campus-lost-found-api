@@ -10,6 +10,7 @@ import (
 
 	"campus-lost-found/internal/errs"
 	"campus-lost-found/internal/model"
+	"campus-lost-found/internal/store"
 )
 
 // uploadDir is the on-disk root for stored item images. It defaults to a
@@ -56,17 +57,14 @@ func (s *Service) SaveImage(ctx context.Context, itemID int64, filename string, 
 		return nil, err
 	}
 
-	img := &model.Image{
-		ItemID:    itemID,
-		Filename:  storedName,
-		Bytes:     int64(len(data)),
-		CreatedAt: nowTime(),
-	}
-	if err := s.store.InsertImage(ctx, img); err != nil {
+	img := model.NewImage(itemID, storedName, int64(len(data)), nowTime())
+	err := s.store.WithTx(ctx, func(ctx context.Context, tx store.Store) error {
+		return tx.InsertImage(ctx, img)
+	})
+	if err != nil {
 		_ = os.Remove(fullPath)
 		return nil, err
 	}
-	img.URL = fmt.Sprintf("/api/v1/images/%d", img.ID)
 	return img, nil
 }
 
@@ -75,7 +73,12 @@ func (s *Service) ListImages(ctx context.Context, itemID int64) ([]model.Image, 
 	if _, err := s.store.GetItem(ctx, itemID); err != nil {
 		return nil, mapErr(err, "item")
 	}
-	return s.store.ListImages(ctx, itemID)
+	images, err := s.store.ListImages(ctx, itemID)
+	if err != nil {
+		return nil, err
+	}
+	model.NormalizeImageURLs(images)
+	return images, nil
 }
 
 // OpenImage returns the stored bytes and metadata for a single image.
@@ -84,6 +87,7 @@ func (s *Service) OpenImage(ctx context.Context, id int64) (*model.Image, io.Rea
 	if err != nil {
 		return nil, nil, mapErr(err, "image")
 	}
+	img.NormalizeURL()
 	f, err := os.Open(filepath.Join(uploadDir, img.Filename))
 	if err != nil {
 		return nil, nil, err

@@ -59,16 +59,6 @@ type MyClaimSummary struct {
 	CreatedAt  time.Time  `json:"created_at"`
 }
 
-// Image is metadata for an uploaded item image stored on disk.
-type Image struct {
-	ID        int64     `json:"id"`
-	ItemID    int64     `json:"item_id"`
-	Filename  string    `json:"filename"`
-	URL       string    `json:"url"`
-	Bytes     int64     `json:"bytes"`
-	CreatedAt time.Time `json:"created_at"`
-}
-
 // MyListResult envelopes a paginated "my items" response.
 type MyListResult struct {
 	Items    []MyItemSummary `json:"items"`
