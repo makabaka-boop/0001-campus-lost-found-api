@@ -55,7 +55,7 @@ func (r *repo) GetItem(ctx context.Context, id int64) (*model.Item, error) {
 	it, err := scanItem(r.ex.QueryRowContext(ctx, `SELECT `+itemCols+` FROM items WHERE id=?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return nil, err
 		}
 		return nil, err
 	}

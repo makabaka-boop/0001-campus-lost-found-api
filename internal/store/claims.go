@@ -48,7 +48,7 @@ func (r *repo) GetClaim(ctx context.Context, id int64) (*model.Claim, error) {
 	c, err := scanClaim(r.ex.QueryRowContext(ctx, `SELECT `+claimCols+` FROM claims WHERE id=?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return nil, err
 		}
 		return nil, err
 	}

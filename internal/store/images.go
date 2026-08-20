@@ -53,7 +53,7 @@ func (r *repo) GetImage(ctx context.Context, id int64) (*model.Image, error) {
 		Scan(&img.ID, &img.ItemID, &img.Filename, &img.URL, &img.Bytes, &createdAt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
+			return nil, err
 		}
 		return nil, err
 	}
